@@ -313,3 +313,10 @@ If you find this useful, please consider citing:
   year={2026}
 }
 ```
+
+
+## License
+
+This project is licensed under the [Apache License 2.0](LICENSE).
+Portions of `opsd_trainer.py` are adapted from
+[TRL](https://github.com/huggingface/trl) (Apache 2.0).
