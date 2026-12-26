@@ -1406,12 +1406,9 @@ class OPSDTrainer(SFTTrainer):
         inputs["teacher_input_ids"] = teacher_full_ids
         inputs["teacher_attention_mask"] = teacher_attention_mask
 
-        # Create labels for generation tokens
-        # Mask prompt tokens (use per-example lengths for accurate masking)
+        # Completions start after the full left-padded prompt in every row.
         labels = generated_ids.clone()
-        for i in range(labels.shape[0]):
-            actual_prompt_len = inputs["student_prompt_lengths_per_example"][i].item()
-            labels[i, :actual_prompt_len] = -100  # Mask actual prompt
+        labels[:, :student_prompt_len] = -100
 
         if self.processing_class.pad_token_id is not None:
             labels[labels == self.processing_class.pad_token_id] = -100

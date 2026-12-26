@@ -8,8 +8,8 @@ class SelfDistillationDataCollator:
     Student: sees only the problem (with chat template)
     Teacher: sees problem + solution + transition prompt (with chat template)
 
-    To enable batch-level operations (like original GKD), we pad prompts to the same length
-    within each batch, and track the actual (unpadded) prompt lengths for loss masking.
+    Left-pad prompts so generation and distillation both predict the first completion
+    token from the final prompt token of each example.
     """
 
     def __init__(
@@ -42,9 +42,8 @@ class SelfDistillationDataCollator:
             "or reconsider if something doesn't work out:\n"
         )
 
-        # Set padding side explicitly for consistency
         print(f"[DataCollator] Original padding_side: {self.tokenizer.padding_side}")
-        self.tokenizer.padding_side = "right"
+        self.tokenizer.padding_side = "left"
         print(f"[DataCollator] Set padding_side to: {self.tokenizer.padding_side}")
         print(f"[DataCollator] Reason first mode: {self.reason_first}")
 
@@ -134,7 +133,6 @@ class SelfDistillationDataCollator:
             "student_prompts": student_encoded["input_ids"],
             "student_prompt_attention_mask": student_encoded["attention_mask"],
             "student_prompt_length": max_student_prompt_len,  # Single value for batch!
-            # Keep individual lengths for proper masking
             "student_prompt_lengths_per_example": torch.tensor(student_prompt_lengths),
         }
 
